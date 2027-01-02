@@ -70,6 +70,52 @@ describe "Assignments", type: :system do
       check_show_page(name, deadline, description, "Input, Button")
     end
 
+    it "pre-checks saved feature restrictions on the edit page" do
+      restricted_assignment = FactoryBot.create(
+        :assignment,
+        group: group,
+        feature_restrictions: "Combinational Analysis Tool,Verilog tools"
+      )
+
+      visit edit_group_assignment_path(group, restricted_assignment)
+
+      expect(page).to have_checked_field("restrict-feature", visible: :all)
+      expect(page).to have_css(".restricted-feature-list", visible: true)
+      expect(page).to have_checked_field("checkbox-Combinational Analysis Tool", visible: :all)
+      expect(page).to have_checked_field("checkbox-Verilog tools", visible: :all)
+      expect(page).to have_unchecked_field("checkbox-Copy / Paste", visible: :all)
+    end
+
+    it "preserves saved feature restrictions when editing assignment untouched" do
+      restricted_assignment = FactoryBot.create(
+        :assignment,
+        group: group,
+        feature_restrictions: "Combinational Analysis Tool,Verilog tools"
+      )
+
+      visit edit_group_assignment_path(group, restricted_assignment)
+      click_button "Update Assignment"
+
+      expect(page).to have_text("Assignment was successfully updated.")
+      expect(restricted_assignment.reload.feature_restrictions)
+        .to eq("Combinational Analysis Tool,Verilog tools")
+    end
+
+    it "clears saved feature restrictions when feature restriction checkbox is unchecked" do
+      restricted_assignment = FactoryBot.create(
+        :assignment,
+        group: group,
+        feature_restrictions: "Combinational Analysis Tool"
+      )
+
+      visit edit_group_assignment_path(group, restricted_assignment)
+      page.find("#label-restrict-feature").click
+
+      click_button "Update Assignment"
+      expect(page).to have_text("Assignment was successfully updated.")
+      expect(restricted_assignment.reload.feature_restrictions).to eq("")
+    end
+
     it "is not able to edit assignment when assignment is closed" do
       visit edit_group_assignment_path(group, closed_assignment)
 

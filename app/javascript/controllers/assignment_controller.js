@@ -31,9 +31,10 @@ function htmlInlineFeatureCheckbox(elementName, checked) {
         .concat('<input class="form-check-input feature-restriction" type="checkbox" id="checkbox-')
         .concat(elementName, '" value="')
         .concat(elementName, '" ')
+        .concat(checked)
         .concat('>\n')
         .concat('<div class="primary-checkpoint"></div>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;')
-        .concat(elementName, '</span></label>\n</div>');
+        .concat(elementName, '</label>\n</div>');
 }
 
 function generateFeatureRow(name, elements, restrictionMap) {
@@ -47,6 +48,7 @@ function generateFeatureRow(name, elements, restrictionMap) {
 }
 
 function loadFeatureHtml(featureHierarchy, restrictionMap) {
+    $('.restricted-feature-list').empty();
     for (var i = 0; i < Object.entries(featureHierarchy).length; i++) {
         var category = Object.entries(featureHierarchy)[i];
         var html = generateFeatureRow(category[0], category[1], restrictionMap);
@@ -54,22 +56,34 @@ function loadFeatureHtml(featureHierarchy, restrictionMap) {
     }
 }
 
-function loadFeatureRestrictions() {
-    var featureRestrictionMap = featureRestrictionsMap(featureRestrictionMetadata);
+function loadFeatureRestrictions(savedRestrictions) {
+    var featureRestrictionMap = featureRestrictionsMap(savedRestrictions);
     loadFeatureHtml(featureRestrictionMetadata, featureRestrictionMap);
 }
 
 export default class extends Controller {
     handleFeatureMainCheckbox() {
-        var radio = document.getElementById('restrict-feature').checked;
-        if (!radio) {
-            document.querySelector('.restricted-feature-list').style.display = 'block';
-        } else {
-            document.querySelector('.restricted-feature-list').style.display = 'none';
-        }
+        var isChecked = document.getElementById('restrict-feature').checked;
+        document.querySelector('.restricted-feature-list').style.display = isChecked ? 'block' : 'none';
     }
 
     connect() {
-        loadFeatureRestrictions();
+        var rawRestrictions = this.element.dataset.featureRestrictions || '';
+        var savedRestrictions = [];
+        if (rawRestrictions) {
+            var parts = rawRestrictions.split(',');
+            for (var i = 0; i < parts.length; i++) {
+                var item = parts[i].trim();
+                if (item) {
+                    savedRestrictions.push(item);
+                }
+            }
+        }
+
+        loadFeatureRestrictions(savedRestrictions);
+
+        var hasRestrictions = savedRestrictions.length > 0;
+        document.getElementById('restrict-feature').checked = hasRestrictions;
+        document.querySelector('.restricted-feature-list').style.display = hasRestrictions ? 'block' : 'none';
     }
 }

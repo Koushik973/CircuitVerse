@@ -61,10 +61,10 @@
     <div class="restricted-elements-list"> <!-- Operated by script --> </div>
   </div>
 
-  <div id="restrictions-field" class="field mb-3" data-controller="assignment">
-    <label for="restrict-feature" class="primary-checkpoint-container" id="label-restrict-feature"><h6 data-action="click->assignment#handleFeatureMainCheckbox"><%= t("assignments.form.enable_feature_restriction") %></h6>
-      <%= check_box_tag "restrict-feature" %>
-      <div class="primary-checkpoint" data-action="click->assignment#handleFeatureMainCheckbox"></div>
+  <div id="restrictions-field" class="field mb-3" data-controller="assignment" data-feature-restrictions="<%= @assignment.feature_restrictions.is_a?(String) ? @assignment.feature_restrictions : '' %>">
+    <label for="restrict-feature" class="primary-checkpoint-container" id="label-restrict-feature"><h6><%= t("assignments.form.enable_feature_restriction") %></h6>
+      <%= check_box_tag "restrict-feature", "1", false, data: { action: "change->assignment#handleFeatureMainCheckbox" } %>
+      <div class="primary-checkpoint"></div>
     </label>
     <div class="restricted-feature-list"> <!-- Operated by script --> </div>
   </div>
